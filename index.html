@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CommerceIntent — Sponsored Product Ranking</title><style>
+:root{
+  --bg:#f6f7f8; --panel:#ffffff; --text:#1f2933; --muted:#667085; --border:#dde2e7;
+  --accent:#d97706; --accent-ink:#92400e; --success:#15803d; --success-bg:#ecfdf3;
+  --warn:#b45309; --warn-bg:#fff7ed; --danger:#b42318; --danger-bg:#fef3f2;
+  --info:#475467; --code:#111827; --shadow:0 1px 2px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit} button{cursor:pointer} a{color:inherit}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.sidebar{background:#fff;border-right:1px solid var(--border);padding:18px 14px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 18px}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#fff;font-weight:800}
+.brand h1{font-size:15px;margin:0}.brand p{font-size:11px;color:var(--muted);margin:1px 0 0}
+.nav{display:grid;gap:4px}.nav button{width:100%;text-align:left;border:0;background:transparent;padding:9px 10px;border-radius:7px;color:#475467}
+.nav button:hover,.nav button.active{background:#f2f4f7;color:#101828}.nav .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#98a2b3;margin-right:9px}.nav button.active .dot{background:var(--accent)}
+.sidebar-foot{position:absolute;bottom:16px;left:14px;right:14px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:12px}
+.main{min-width:0}.topbar{height:58px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5}
+.topbar-title{font-weight:700}.env{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#667085;background:#f2f4f7;border:1px solid var(--border);padding:5px 8px;border-radius:6px}
+.content{padding:24px;max-width:1440px;margin:auto}.view{display:none}.view.active{display:block}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}.page-head h2{font-size:22px;margin:0 0 4px}.page-head p{margin:0;color:var(--muted);max-width:780px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{border:1px solid var(--border);background:#fff;color:#344054;border-radius:7px;padding:8px 11px;font-weight:600;box-shadow:var(--shadow)}
+.btn:hover{background:#f9fafb}.btn:focus{outline:2px solid #fed7aa;outline-offset:2px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.danger{background:#fff;border-color:#fecdca;color:var(--danger)}.btn.ghost{border-color:transparent;box-shadow:none;background:transparent}
+.metric-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.metric{background:#fff;border:1px solid var(--border);border-radius:9px;padding:14px;box-shadow:var(--shadow)}
+.metric .label{color:var(--muted);font-size:12px}.metric .value{font-size:24px;font-weight:750;margin-top:4px;letter-spacing:-.02em}.metric .delta{font-size:12px;margin-top:5px;color:var(--muted)}
+.grid-2{display:grid;grid-template-columns:1.35fr .9fr;gap:14px}.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow);min-width:0}.card-head{padding:13px 15px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}.card-head h3{font-size:14px;margin:0}.card-body{padding:15px}
+.muted{color:var(--muted)}.small{font-size:12px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 7px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;white-space:nowrap}.badge.success{background:var(--success-bg);color:var(--success);border-color:#abefc6}.badge.warn{background:var(--warn-bg);color:var(--warn);border-color:#fed7aa}.badge.danger{background:var(--danger-bg);color:var(--danger);border-color:#fecdca}.badge.neutral{background:#f2f4f7;color:#475467;border-color:#eaecf0}
+.table-wrap{overflow:auto} table{width:100%;border-collapse:collapse} th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#667085;background:#f9fafb;text-align:left;padding:9px 11px;border-bottom:1px solid var(--border)} td{padding:10px 11px;border-bottom:1px solid #eef1f4;vertical-align:middle} tr.clickable:hover{background:#fafafa;cursor:pointer}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:8px 14px;font-size:13px}.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+.progress{height:8px;background:#edf0f2;border-radius:999px;overflow:hidden}.progress>span{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
+.notice{padding:12px 13px;border-radius:8px;border:1px solid var(--border);background:#f9fafb}.notice.warn{background:var(--warn-bg);border-color:#fed7aa}.notice.danger{background:var(--danger-bg);border-color:#fecdca}.notice.success{background:var(--success-bg);border-color:#abefc6}
+.code{background:var(--code);color:#d1d5db;border-radius:8px;padding:12px;overflow:auto;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:14px}.tab{border:0;background:transparent;padding:9px 11px;color:#667085;border-bottom:2px solid transparent}.tab.active{color:#101828;border-color:var(--accent);font-weight:700}
+.field{display:grid;gap:6px}.field label{font-size:12px;color:#475467;font-weight:600}.field input,.field select{border:1px solid var(--border);border-radius:7px;background:#fff;padding:8px 9px;outline:none}.field input:focus,.field select:focus{border-color:#f5b041;box-shadow:0 0 0 3px #fff3dc}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.split{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.chart-line{height:150px;position:relative;border-left:1px solid var(--border);border-bottom:1px solid var(--border);margin:10px 6px 6px}.chart-line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.list{display:grid;gap:9px}.list-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eef1f4}.list-item:last-child{border-bottom:0}
+hr{border:0;border-top:1px solid var(--border);margin:14px 0}.empty{text-align:center;color:var(--muted);padding:34px 20px}.mobile-toggle{display:none}
+@media(max-width:980px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:20;width:230px;transform:translateX(-100%);transition:.2s}.sidebar.open{transform:none}.mobile-toggle{display:inline-flex}.metric-strip{grid-template-columns:repeat(2,1fr)}.grid-2,.grid-3{grid-template-columns:1fr}.topbar{padding:0 14px}.content{padding:16px}}
+@media(max-width:640px){.metric-strip{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.page-head{display:block}.actions{margin-top:12px}}
+</style></head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">CI</div><div><h1>CommerceIntent</h1><p>AI ranking workbench · mock demo</p></div></div>
+  <nav class="nav">
+    <button class="active" data-view="live"><span class="dot"></span>Live decisioning</button>
+    <button data-view="eval"><span class="dot"></span>Evaluations</button>
+    <button data-view="experiments"><span class="dot"></span>Experiments</button>
+    <button data-view="docs"><span class="dot"></span>How it works</button>
+  </nav>
+  <div class="sidebar-foot">Prototype of a Criteo-style ranking and product experimentation workflow. All entities and metrics are mock.</div>
+</aside>
+<main class="main">
+<header class="topbar"><div><button class="btn mobile-toggle">☰</button> <span class="topbar-title">Sponsored Product Decisioning</span></div><span class="env">model: ranker_v7.4</span></header>
+<div class="content">
+<section class="view active" id="live">
+  <div class="page-head"><div><h2>Live decision simulator</h2><p>Rank organic and sponsored products for conversational commerce while balancing relevance, predicted conversion, advertiser value, and shopper experience.</p></div><button class="btn primary" id="rankBtn">Run ranking</button></div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h3>Request context</h3><span class="badge neutral">Synthetic session</span></div><div class="card-body">
+      <div class="field"><label>Shopper query</label><input id="queryInput" value="lightweight waterproof hiking shoes under €120"></div>
+      <div class="form-grid" style="margin-top:12px"><div class="field"><label>Market</label><select><option>France</option><option>Germany</option><option>UK</option></select></div><div class="field"><label>Placement</label><select><option>AI Shopping Assistant</option><option>Search results</option><option>Category page</option></select></div></div>
+      <hr><div class="kv"><dt>Session intent</dt><dd>High consideration</dd><dt>Device</dt><dd>Mobile web</dd><dt>Recent category</dt><dd>Outdoor footwear</dd><dt>Budget sensitivity</dt><dd>High</dd></div>
+      <hr><div id="rankStatus" class="notice">Ready to score 8 candidate products.</div>
+    </div></div>
+    <div class="card"><div class="card-head"><h3>Decision policy</h3><span class="badge success">Serving</span></div><div class="card-body">
+      <div class="list">
+        <div class="list-item"><span>Semantic relevance</span><strong>35%</strong></div>
+        <div class="list-item"><span>P(click)</span><strong>20%</strong></div>
+        <div class="list-item"><span>P(conversion)</span><strong>20%</strong></div>
+        <div class="list-item"><span>Advertiser value</span><strong>15%</strong></div>
+        <div class="list-item"><span>Experience penalty</span><strong>-10%</strong></div>
+      </div>
+      <div class="notice warn"><strong>Guardrail:</strong> no more than 2 sponsored items in the top 5; irrelevant sponsorship is penalized even when bid value is high.</div>
+    </div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="card-head"><h3>Ranked candidates</h3><span id="serveBadge" class="badge neutral">Not scored</span></div><div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Product</th><th>Type</th><th>Relevance</th><th>P(CVR)</th><th>Value</th><th>Final score</th><th>Decision</th></tr></thead><tbody id="rankBody"><tr><td colspan="8" class="empty">Run the ranking policy to generate a decision.</td></tr></tbody>
+  </table></div></div>
+  <div id="rankDiag" class="card" style="margin-top:14px;display:none"><div class="card-head"><h3>Why item was demoted</h3><span class="badge warn">Experience guardrail</span></div><div class="card-body"><div class="notice warn"><strong>TrailMax Alpine GTX</strong> had a high bid value but only 0.41 semantic relevance to the query. Serving it in position 2 would increase expected revenue slightly but reduce estimated add-to-cart rate and shopper satisfaction.</div><hr><div class="kv"><dt>Raw monetization rank</dt><dd>#2</dd><dt>Final rank</dt><dd>#6</dd><dt>Relevance threshold</dt><dd>0.60</dd><dt>Action</dt><dd>Keep demoted unless contextual relevance improves</dd></div></div></div>
+</section>
+
+<section class="view" id="eval">
+  <div class="page-head"><div><h2>Offline evaluations</h2><p>Compare ranking models before exposing traffic. Track retrieval, ranking quality, conversion prediction, diversity, and guardrail regressions.</p></div><button class="btn primary" id="evalBtn">Evaluate candidate model</button></div>
+  <div class="metric-strip">
+    <div class="metric"><div class="label">NDCG@10</div><div class="value">0.742</div><div class="delta">+3.8% vs v7.3</div></div>
+    <div class="metric"><div class="label">CVR calibration ECE</div><div class="value">0.021</div><div class="delta">Lower is better</div></div>
+    <div class="metric"><div class="label">Catalog coverage</div><div class="value">68.4%</div><div class="delta">+5.2 pp</div></div>
+    <div class="metric"><div class="label">Low-relevance ad rate</div><div class="value">1.6%</div><div class="delta">Guardrail &lt; 2.0%</div></div>
+  </div>
+  <div class="card"><div class="card-head"><h3>Model comparison</h3><span id="evalState" class="badge success">v7.4 recommended</span></div><div class="table-wrap"><table><thead><tr><th>Model</th><th>NDCG@10</th><th>Recall@20</th><th>Expected rev/session</th><th>Diversity</th><th>Guardrails</th></tr></thead><tbody id="evalBody">
+    <tr><td class="mono">ranker_v7.3</td><td>0.715</td><td>0.842</td><td>€0.184</td><td>0.61</td><td><span class="badge success">Pass</span></td></tr>
+    <tr><td class="mono"><strong>ranker_v7.4</strong></td><td><strong>0.742</strong></td><td>0.851</td><td><strong>€0.198</strong></td><td>0.66</td><td><span class="badge success">Pass</span></td></tr>
+    <tr><td class="mono">ranker_llm_rerank_beta</td><td>0.756</td><td>0.849</td><td>€0.202</td><td>0.68</td><td><span class="badge danger">Latency fail</span></td></tr>
+  </tbody></table></div></div>
+  <div class="card" style="margin-top:14px"><div class="card-head"><h3>Failure analysis</h3></div><div class="card-body"><div class="notice danger"><strong>Beta blocker:</strong> <span class="mono">ranker_llm_rerank_beta</span> improves NDCG, but p95 decision latency is 418 ms against a 180 ms serving SLO.</div><hr><button class="btn" id="inspectLatency">Inspect latency trace</button><div id="latencyTrace" style="display:none;margin-top:12px" class="code">candidate_retrieval ........ 42ms
+feature_lookup .............. 18ms
+embedding_similarity ........ 27ms
+llm_rerank ................ 287ms  &lt;-- bottleneck
+policy_guardrails ........... 11ms
+serialization ............... 9ms
+total ...................... 394ms</div></div></div>
+</section>
+
+<section class="view" id="experiments">
+  <div class="page-head"><div><h2>Online experiments</h2><p>Ship ranking changes through controlled traffic splits and decide whether to scale.</p></div><button class="btn primary" id="startExp">Start 10% canary</button></div>
+  <div class="card"><div class="card-head"><h3>AI Shopping Assistant — ranker_v7.4</h3><span id="expBadge" class="badge warn">Running</span></div><div class="card-body">
+    <div class="metric-strip" style="margin-bottom:8px">
+      <div class="metric"><div class="label">CTR lift</div><div class="value">+6.8%</div><div class="delta">95% CI +4.3 to +9.1</div></div>
+      <div class="metric"><div class="label">CVR lift</div><div class="value">+4.1%</div><div class="delta">p = 0.012</div></div>
+      <div class="metric"><div class="label">Revenue/session</div><div class="value">+8.3%</div><div class="delta">Primary business metric</div></div>
+      <div class="metric"><div class="label">Complaint proxy</div><div class="value">-3.7%</div><div class="delta">Healthy direction</div></div>
+    </div>
+    <div class="notice success"><strong>Current read:</strong> candidate improves both shopper and advertiser outcomes. No guardrail metric is regressing.</div>
+    <hr><div class="split"><div><strong>Traffic allocation</strong><div class="small muted">Control 50% · Treatment 50%</div></div><button class="btn primary" id="approveScale">Approve 100% rollout</button></div>
+    <div class="progress" style="margin-top:10px"><span id="rolloutBar" style="width:50%"></span></div>
+  </div></div>
+</section>
+
+<section class="view" id="docs">
+  <div class="page-head"><div><h2>How it works</h2><p>CommerceIntent combines retrieval, prediction, ranking, guardrails, and experimentation into one decisioning workflow.</p></div></div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h3>Serving flow</h3></div><div class="card-body"><ol><li>Retrieve eligible organic and sponsored products.</li><li>Compute query/product semantic relevance.</li><li>Predict click and conversion probability.</li><li>Blend relevance, value, and experience objectives.</li><li>Apply placement and ad-density guardrails.</li><li>Log decisions for offline evaluation and A/B testing.</li></ol></div></div>
+    <div class="card"><div class="card-head"><h3>Example policy</h3></div><div class="card-body"><div class="code">score =
+  0.35 * semantic_relevance +
+  0.20 * p_click +
+  0.20 * p_conversion +
+  0.15 * advertiser_value -
+  0.10 * experience_risk
+
+constraints:
+  sponsored_top5 &lt;= 2
+  semantic_relevance &gt;= 0.60
+  p95_latency_ms &lt;= 180</div><p class="small muted">Mock product demo. No production Criteo systems or confidential data are represented.</p></div></div>
+  </div>
+</section>
+</div></main></div>
+<script>
+function initNav(){
+  document.querySelectorAll('.nav button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      const target=document.getElementById(btn.dataset.view);
+      if(target) target.classList.add('active');
+      document.querySelector('.sidebar')?.classList.remove('open');
+    });
+  });
+  document.querySelector('.mobile-toggle')?.addEventListener('click',()=>document.querySelector('.sidebar').classList.toggle('open'));
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+initNav();
+const products=[
+['AlpineFlow GTX 2','Sponsored',.93,.078,'€1.42',.912,'Serve #1'],
+['NordPeak LightShell','Organic',.91,.071,'—',.884,'Serve #2'],
+['TerraStride WP','Sponsored',.88,.082,'€1.17',.862,'Serve #3'],
+['HikeLite Aero','Organic',.85,.064,'—',.821,'Serve #4'],
+['SummitFlex Rain','Organic',.79,.059,'—',.773,'Serve #5'],
+['TrailMax Alpine GTX','Sponsored',.41,.088,'€2.31',.590,'Demoted'],
+['PathRunner DryMesh','Organic',.66,.048,'—',.642,'Below fold'],
+['RockLine Mid WP','Sponsored',.61,.052,'€0.88',.621,'Below fold']
+];
+document.getElementById('rankBtn').addEventListener('click',async()=>{
+  const s=document.getElementById('rankStatus'),body=document.getElementById('rankBody'),be=document.getElementById('serveBadge');
+  body.innerHTML='<tr><td colspan="8"><div class="empty">Scoring candidates…</div></td></tr>';s.className='notice warn';s.innerHTML='<strong>Running:</strong> retrieving features and scoring candidates.';be.className='badge warn';be.textContent='Running';
+  await sleep(800);
+  body.innerHTML=products.map((p,i)=>`<tr class="${p[7]==='Demoted'?'clickable':''}" data-demote="${p[7]==='Demoted'}"><td>${i+1}</td><td><strong>${p[0]}</strong></td><td>${p[1]==='Sponsored'?'<span class="badge warn">Sponsored</span>':'<span class="badge neutral">Organic</span>'}</td><td>${p[2].toFixed(2)}</td><td>${(p[3]*100).toFixed(1)}%</td><td>${p[4]}</td><td class="mono">${p[5].toFixed(3)}</td><td>${p[7]==='Demoted'?'<span class="badge warn">Demoted</span>':p[7].startsWith('Serve')?'<span class="badge success">'+p[7]+'</span>':'<span class="badge neutral">'+p[7]+'</span>'}</td></tr>`).join('');
+  s.className='notice success';s.innerHTML='<strong>Decision ready:</strong> top 5 respects relevance and sponsorship-density guardrails.';be.className='badge success';be.textContent='Scored';
+});
+document.getElementById('rankBody').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr?.dataset.demote==='true')document.getElementById('rankDiag').style.display='block';});
+document.getElementById('evalBtn').addEventListener('click',async()=>{const s=document.getElementById('evalState');s.className='badge warn';s.textContent='Evaluating';await sleep(900);s.className='badge success';s.textContent='v7.5 candidate passed';document.getElementById('evalBody').insertAdjacentHTML('afterbegin','<tr><td class="mono"><strong>ranker_v7.5_candidate</strong></td><td><strong>0.748</strong></td><td>0.855</td><td><strong>€0.201</strong></td><td>0.67</td><td><span class="badge success">Pass</span></td></tr>');});
+document.getElementById('inspectLatency').addEventListener('click',()=>document.getElementById('latencyTrace').style.display='block');
+document.getElementById('approveScale').addEventListener('click',async()=>{const b=document.getElementById('approveScale'),bar=document.getElementById('rolloutBar'),be=document.getElementById('expBadge');b.disabled=true;b.textContent='Rolling out…';be.textContent='Scaling';be.className='badge warn';bar.style.width='75%';await sleep(700);bar.style.width='100%';be.textContent='Approved';be.className='badge success';b.textContent='100% rollout approved ✓';});
+document.getElementById('startExp').addEventListener('click',async()=>{const b=document.getElementById('startExp');b.disabled=true;b.textContent='Starting canary…';await sleep(800);b.textContent='Canary live at 10% ✓';});
+</script></body></html>

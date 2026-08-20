@@ -1,0 +1,16 @@
+{
+  "model_version": "ranker_v7_4_portfolio",
+  "weights": {
+    "relevance": 0.35,
+    "p_click": 0.20,
+    "p_conversion": 0.20,
+    "advertiser_value": 0.15,
+    "experience_risk": -0.10
+  },
+  "guardrails": {
+    "minimum_relevance": 0.60,
+    "max_sponsored_in_top_k": 2,
+    "sponsored_window_k": 5,
+    "max_same_brand_in_top_k": 2
+  }
+}
